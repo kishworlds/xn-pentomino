@@ -16,6 +16,7 @@ The paper also shows, by computer only, that if S may be disconnected there is e
 "?" in the table for pentominoes that may not be turned over have no solution.
 
 - Author: Kish.
+- Hexagon record: [hexagon:2612.00418v1](https://hexagonmath.org/2612.00418v1)
 - Paper: [`paper/xn-pentomino.pdf`](paper/xn-pentomino.pdf) (TeX source: [`paper/xn-pentomino.tex`](paper/xn-pentomino.tex))
 - Which program gives which number of the paper: [`numbers.md`](numbers.md)
 
