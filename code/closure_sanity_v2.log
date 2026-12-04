@@ -1,0 +1,28 @@
+pair I-X flip:
+SUMMARY cases=43551288 inconsistent=18443300 certified_infinite=25107748 consistent=240 finite_order_consistent=0 connected=240 UNDECIDED=0
+VERDICT all cases decided
+  connected consistent T, smallest |S|:
+  32 |S|=5
+  32 |S|=10
+pair L-X flip:
+SUMMARY cases=43551288 inconsistent=18256514 certified_infinite=25294646 consistent=128 finite_order_consistent=0 connected=120 UNDECIDED=0
+VERDICT all cases decided
+  connected consistent T, smallest |S|:
+   8 |S|=7
+   8 |S|=8
+pair W-T flip:
+SUMMARY cases=43551288 inconsistent=18417686 certified_infinite=25133395 consistent=207 finite_order_consistent=0 connected=199 UNDECIDED=0
+VERDICT all cases decided
+  connected consistent T, smallest |S|:
+   4 |S|=4
+   4 |S|=5
+pair U-X flip:
+SUMMARY cases=43551288 inconsistent=18244336 certified_infinite=25306872 consistent=80 finite_order_consistent=64 connected=0 UNDECIDED=0
+VERDICT all cases decided
+  connected consistent T, smallest |S|:
+pair V-X flip:
+SUMMARY cases=43551288 inconsistent=18432836 certified_infinite=25118260 consistent=192 finite_order_consistent=32 connected=160 UNDECIDED=0
+VERDICT all cases decided
+  connected consistent T, smallest |S|:
+  16 |S|=5
+  16 |S|=10

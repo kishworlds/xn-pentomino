@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.DS_Store
+# compiled programs (build them with cc, see README)
+code/brute
+code/closure_v2
+review/v1/rbrute
+# Friedman's page (download it with src/fetch_page.sh)
+src/1106.html
+# Lean build output
+lean/.lake/
+# LaTeX by-products
+paper/*.aux
+paper/*.log
+paper/*.out

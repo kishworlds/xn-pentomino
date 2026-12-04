@@ -1,0 +1,7 @@
+I X flip valid= 52 inf-order connected= 52 min|S| among them= 5 finite-order valid chain cfgs= 0 uncovered= 4
+L X flip valid= 26 inf-order connected= 25 min|S| among them= 7 finite-order valid chain cfgs= 0 uncovered= 2
+W T flip valid= 106 inf-order connected= 102 min|S| among them= 4 finite-order valid chain cfgs= 0 uncovered= 6
+I U noflip valid= 8 inf-order connected= 0 min|S| among them= None finite-order valid chain cfgs= 8 uncovered= 0
+X U flip valid= 40 inf-order connected= 0 min|S| among them= None finite-order valid chain cfgs= 32 uncovered= 0
+X W flip valid= 120 inf-order connected= 104 min|S| among them= 5 finite-order valid chain cfgs= 16 uncovered= 8
+X V flip valid= 120 inf-order connected= 104 min|S| among them= 5 finite-order valid chain cfgs= 16 uncovered= 8

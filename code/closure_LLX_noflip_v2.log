@@ -1,0 +1,3 @@
+SUMMARY cases=10885644 inconsistent=8208802 certified_infinite=2676842 consistent=0 finite_order_consistent=0 connected=0 UNDECIDED=0
+VERDICT all cases decided
+exit 0

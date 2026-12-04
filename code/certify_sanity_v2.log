@@ -1,0 +1,12 @@
+U X flip solutions 6 open 0 {'fin_g': 371, 'fin_cand': 96, 'fin_chain': 8, 'fin_sol': 6, 'tr_g': 56, 'gl_g': 404, 'gl_cand': 96, 'inf_family': 96, 'inf_cfg': 2, 'inf_chain': 2, 'fin_cand_distinct': 16, 'fin_cand_bij': 96, 'complete': True}
+L X flip solutions 0 open 4 {'fin_g': 583, 'tr_g': 88, 'gl_g': 656, 'gl_cand': 52, 'inf_family': 52, 'open_family': 4}
+W T flip solutions 0 open 16 {'fin_g': 535, 'fin_cand': 128, 'tr_g': 80, 'gl_g': 592, 'gl_cand': 240, 'inf_family': 240, 'inf_cfg': 2, 'inf_chain': 2, 'open_family': 16, 'fin_cand_distinct': 8, 'fin_cand_bij': 32}
+V X flip solutions 4 open 4 {'fin_g': 479, 'fin_cand': 48, 'fin_chain': 4, 'fin_sol': 4, 'tr_g': 68, 'gl_g': 536, 'gl_cand': 52, 'inf_family': 52, 'open_family': 4, 'fin_cand_distinct': 8, 'fin_cand_bij': 48}
+I R flip solutions 0 open 32 {'fin_g': 783, 'tr_g': 120, 'gl_g': 904, 'gl_cand': 224, 'inf_family': 224, 'inf_cfg': 12, 'inf_chain': 12, 'open_family': 32}
+I U noflip solutions 8 open 0 {'fin_g': 723, 'fin_cand': 32, 'fin_chain': 8, 'fin_sol': 8, 'tr_g': 120, 'fin_cand_distinct': 16, 'fin_cand_bij': 32, 'complete': True}
+U X noflip solutions 6 open 0 {'fin_g': 333, 'fin_cand': 96, 'fin_chain': 8, 'fin_sol': 6, 'tr_g': 56, 'fin_cand_distinct': 16, 'fin_cand_bij': 96, 'complete': True}
+V X noflip solutions 4 open 0 {'fin_g': 435, 'fin_cand': 48, 'fin_chain': 4, 'fin_sol': 4, 'tr_g': 68, 'fin_cand_distinct': 8, 'fin_cand_bij': 48, 'complete': True}
+W X noflip solutions 4 open 0 {'fin_g': 435, 'fin_cand': 48, 'fin_chain': 4, 'fin_sol': 4, 'tr_g': 68, 'fin_cand_distinct': 8, 'fin_cand_bij': 48, 'complete': True}
+I X noflip solutions 0 open 4 {'fin_g': 675, 'tr_g': 112, 'tr_cand': 4, 'inf_family': 4, 'open_family': 4}
+Z X noflip solutions 0 open 2 {'fin_g': 435, 'tr_g': 68, 'tr_cand': 14, 'inf_family': 14, 'open_family': 2}
+python3 certify_sanity_v2.py  6.41s user 0.05s system 56% cpu 11.502 total

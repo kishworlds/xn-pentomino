@@ -1,0 +1,15 @@
+n=1 free=1 found=0
+n=2 free=1 found=0
+n=3 free=2 found=0
+n=4 free=5 found=0
+n=5 free=12 found=0
+n=6 free=35 found=0
+n=7 free=108 found=0
+n=8 free=369 found=0
+n=9 free=1285 found=0
+n=10 free=4655 found=0
+n=11 free=17073 found=0
+n=12 free=63600 found=0
+n=13 free=238591 found=0
+n=14 free=901971 found=0
+./code/brute ".#|##|#.|#." ".#.|###|.#." 14  668.08s user 4.00s system 88% cpu 12:39.77 total

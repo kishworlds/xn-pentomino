@@ -1,0 +1,56 @@
+pair I-F flip=False B=14 Kmax=16  D=2.236 rho=2.000 L=6.236 o=(0.0,0.0) P2 orientations=4
+type: [#g, raw candidates(k<=Kmax), valid chain configs, valid&connected(infinite order only)]
+   rot180 [841, 0, 0, 0]
+   rot90 [1682, 0, 0, 0]
+   translation [840, 0, 0, 0]
+valid chain configurations: 0
+distinct T: 0  sizes: []
+uncovered (need extra argument): []
+
+pair L-X flip=False B=14 Kmax=16  D=2.000 rho=1.581 L=5.162 o=(0.5,0.5) P2 orientations=1
+type: [#g, raw candidates(k<=Kmax), valid chain configs, valid&connected(infinite order only)]
+   rot180 [841, 0, 0, 0]
+   rot90 [1682, 0, 0, 0]
+   translation [840, 0, 0, 0]
+valid chain configurations: 0
+distinct T: 0  sizes: []
+uncovered (need extra argument): []
+
+pair X-N flip=False B=14 Kmax=16  D=3.162 rho=1.000 L=5.162 o=(0.0,0.0) P2 orientations=4
+type: [#g, raw candidates(k<=Kmax), valid chain configs, valid&connected(infinite order only)]
+   rot180 [841, 0, 0, 0]
+   rot90 [1682, 0, 0, 0]
+   translation [840, 0, 0, 0]
+valid chain configurations: 0
+distinct T: 0  sizes: []
+uncovered (need extra argument): []
+
+pair W-T flip=False B=14 Kmax=16  D=2.236 rho=1.414 L=5.064 o=(0.0,0.0) P2 orientations=4
+type: [#g, raw candidates(k<=Kmax), valid chain configs, valid&connected(infinite order only)]
+   rot180 [841, 0, 0, 0]
+   rot90 [1682, 32, 0, 0]
+   translation [840, 0, 0, 0]
+  rot90: g with candidates=2, normalised families (spread<=5)=32
+valid chain configurations: 0
+distinct T: 0  sizes: []
+uncovered (need extra argument): []
+
+pair T-W flip=False B=14 Kmax=16  D=2.828 rho=1.414 L=5.657 o=(0.0,0.0) P2 orientations=4
+type: [#g, raw candidates(k<=Kmax), valid chain configs, valid&connected(infinite order only)]
+   rot180 [841, 0, 0, 0]
+   rot90 [1682, 32, 0, 0]
+   translation [840, 0, 0, 0]
+  rot90: g with candidates=2, normalised families (spread<=5)=32
+valid chain configurations: 0
+distinct T: 0  sizes: []
+uncovered (need extra argument): []
+
+pair X-L flip=False B=14 Kmax=16  D=3.162 rho=1.000 L=5.162 o=(0.0,0.0) P2 orientations=4
+type: [#g, raw candidates(k<=Kmax), valid chain configs, valid&connected(infinite order only)]
+   rot180 [841, 0, 0, 0]
+   rot90 [1682, 0, 0, 0]
+   translation [840, 0, 0, 0]
+valid chain configurations: 0
+distinct T: 0  sizes: []
+uncovered (need extra argument): []
+

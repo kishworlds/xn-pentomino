@@ -1,0 +1,1053 @@
+\documentclass[11pt]{amsart}
+% Version 2 (2026-12-04). Programs, logs and Lean code: https://github.com/kishworlds/xn-pentomino
+% Every number comes from a saved output in that repository; its numbers.md names the program and the output.
+% The figures (TikZ, written by paper/make_tikz_v1.py there) are included below, so this file compiles on its own:
+%   tectonic paper4_v2.tex   (standard LaTeX packages only)
+\newcommand{\paperauthor}{Kish.}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={No polyomino can be added to the X and N pentominoes to give the same shape},pdfauthor={Kish.}}
+\emergencystretch=1.5em
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem*{maintheorem}{Main Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\Dm}{\mathcal{D}}
+\newcommand{\pageurl}{\url{https://erich-friedman.github.io/mathmagic/1106.html}}
+\newcommand{\codeurl}{\url{https://github.com/kishworlds/xn-pentomino}}
+
+\definecolor{xcol}{RGB}{61,124,216}
+\definecolor{ncol}{RGB}{238,138,40}
+\definecolor{scol}{RGB}{48,168,100}
+
+\title[Adding a polyomino to the X and N pentominoes]{No polyomino can be added to the X and N pentominoes to give the same shape}
+\author{\paperauthor}
+\date{December 4, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Erich Friedman's Problem of the Month for November 2006 asks, for two polyominoes $P_1$ and $P_2$ of
+the same area, for the smallest polyomino $S$ such that one copy of $P_1$ and $S$ can tile the same
+shape as one copy of $P_2$ and $S$. His table for the pairs of pentominoes, reflections allowed, has
+exactly one entry marked ``?'': the X and N pentominoes. We prove that this pair has no solution: there is
+no finite edge-connected set of cells $S$, of any size, such that a copy of X and a copy of $S$ tile
+the same set of cells as a copy of N and a copy of $S$. The proof decomposes the common shape into
+chains of the lattice isometry that relates the two copies of $S$, bounds the isometry and the lengths
+of the chains, and reduces the question to a finite computation. The theorem is formally verified in
+Lean~4 with Mathlib; the finite part is evaluated by the Lean kernel, and the proof uses only the
+standard axioms. By computer we also find that, if $S$ may be disconnected, there is exactly one
+solution up to congruence, the three-cell $S$ shown on Friedman's page by Corey Plover, and that this
+$S$ is not even king-connected. Separately, and by computer only (not in Lean), we settle the seven
+entries marked ``?'' in the table for pentominoes that may not be turned over: none of them has a
+solution.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+In the Problem of the Month for November 2006 on his Math Magic pages \cite{F}, Erich Friedman asks:
+\begin{quote}
+``Given two polyominoes P$_1$ and P$_2$ with the same area, what is the smallest area of a polyomino S so
+that one copy of P$_1$ and S can tile the same shape as one copy of P$_2$ and S?''
+\end{quote}
+The page answers this for tetrominoes and for pentominoes, and says of the pentominoes: ``There are
+several cases that require area 5 or more, one really huge solution, and one unsolved case.'' The
+unsolved case is the entry marked by a red ``?'' in the row of the N pentomino and the column of the
+X pentomino of the table ``Pentomino Solutions'' (in the page's source the row and column images are
+\texttt{S5.gif} and \texttt{X5.gif}; \texttt{S5.gif} shows the pentomino usually called N, see
+Figure~\ref{fig:XN}). The statement of the problem asks: ``Can you find a polyomino S that works for
+the unknown case?'' We show that no such $S$ exists.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.55]
+% figure 1 (fig1_tikz_v1.tex)
+\fill[xcol] (-0.50,-0.50) rectangle ++(1,1);
+\fill[xcol] (0.50,-0.50) rectangle ++(1,1);
+\fill[xcol] (-1.50,-0.50) rectangle ++(1,1);
+\fill[xcol] (-0.50,0.50) rectangle ++(1,1);
+\fill[xcol] (-0.50,-1.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-0.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (0.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-1.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-0.50,0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-0.50,-1.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (1.50,-0.50)--(1.50,0.50);
+\draw[line width=1.4pt] (0.50,0.50)--(1.50,0.50);
+\draw[line width=1.4pt] (0.50,-0.50)--(1.50,-0.50);
+\draw[line width=1.4pt] (-1.50,-0.50)--(-1.50,0.50);
+\draw[line width=1.4pt] (-1.50,0.50)--(-0.50,0.50);
+\draw[line width=1.4pt] (-1.50,-0.50)--(-0.50,-0.50);
+\draw[line width=1.4pt] (0.50,0.50)--(0.50,1.50);
+\draw[line width=1.4pt] (-0.50,0.50)--(-0.50,1.50);
+\draw[line width=1.4pt] (-0.50,1.50)--(0.50,1.50);
+\draw[line width=1.4pt] (0.50,-1.50)--(0.50,-0.50);
+\draw[line width=1.4pt] (-0.50,-1.50)--(-0.50,-0.50);
+\draw[line width=1.4pt] (-0.50,-1.50)--(0.50,-1.50);
+\fill (0.00,0.00) circle (1.3pt);
+\fill (1.00,0.00) circle (1.3pt);
+\fill (-1.00,0.00) circle (1.3pt);
+\fill (0.00,1.00) circle (1.3pt);
+\fill (0.00,-1.00) circle (1.3pt);
+\node at (0,-2.1) {$X$};
+\draw[line width=0.5pt] (0,0)--(-1.45,1.45) node[anchor=south east,inner sep=1pt,font=\scriptsize] {$(0,0)$};
+\fill[ncol] (4.00,-2.00) rectangle ++(1,1);
+\fill[ncol] (4.00,-1.00) rectangle ++(1,1);
+\fill[ncol] (4.00,0.00) rectangle ++(1,1);
+\fill[ncol] (5.00,0.00) rectangle ++(1,1);
+\fill[ncol] (5.00,1.00) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (4.00,-2.00) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (4.00,-1.00) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (4.00,0.00) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (5.00,0.00) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (5.00,1.00) rectangle ++(1,1);
+\draw[line width=1.4pt] (5.00,-2.00)--(5.00,-1.00);
+\draw[line width=1.4pt] (4.00,-2.00)--(4.00,-1.00);
+\draw[line width=1.4pt] (4.00,-2.00)--(5.00,-2.00);
+\draw[line width=1.4pt] (5.00,-1.00)--(5.00,0.00);
+\draw[line width=1.4pt] (4.00,-1.00)--(4.00,0.00);
+\draw[line width=1.4pt] (4.00,0.00)--(4.00,1.00);
+\draw[line width=1.4pt] (4.00,1.00)--(5.00,1.00);
+\draw[line width=1.4pt] (6.00,0.00)--(6.00,1.00);
+\draw[line width=1.4pt] (5.00,0.00)--(6.00,0.00);
+\draw[line width=1.4pt] (6.00,1.00)--(6.00,2.00);
+\draw[line width=1.4pt] (5.00,1.00)--(5.00,2.00);
+\draw[line width=1.4pt] (5.00,2.00)--(6.00,2.00);
+\fill (4.50,-1.50) circle (1.3pt);
+\fill (4.50,-0.50) circle (1.3pt);
+\fill (4.50,0.50) circle (1.3pt);
+\fill (5.50,0.50) circle (1.3pt);
+\fill (5.50,1.50) circle (1.3pt);
+\node at (5.0,-2.6) {$N$};
+\draw[line width=0.5pt] (4.50,-1.50)--(3.20,-1.50) node[anchor=east,inner sep=1pt,font=\scriptsize] {$(0,0)$};
+\end{tikzpicture}
+\caption{The pentominoes $X$ and $N$ as sets of cells (cell centres marked). The labels are the usual
+letter names; on Friedman's page $N$ is the image \texttt{S5.gif}.}
+\label{fig:XN}
+\end{figure}
+
+Cells are the points of $\Z^2$ (the centres of the unit squares). A \emph{copy} of a set of cells is
+its image under a \emph{lattice isometry} $p\mapsto Ap+b$, where $A$ is one of the eight matrices
+$\left(\begin{smallmatrix}\pm1&0\\0&\pm1\end{smallmatrix}\right)$,
+$\left(\begin{smallmatrix}0&\pm1\\\pm1&0\end{smallmatrix}\right)$ (rotations and reflections) and
+$b\in\Z^2$. We put
+\begin{align*}
+X&=\{(0,0),(1,0),(-1,0),(0,1),(0,-1)\},\\
+N&=\{(0,0),(0,1),(0,2),(1,2),(1,3)\}.
+\end{align*}
+A set of cells $S$ is \emph{edge-connected} if it is nonempty and any two of its cells are joined by
+a sequence of cells of $S$ in which consecutive cells differ by a unit vector. Section~\ref{sec:setting}
+gives the precise reading of the problem.
+
+\begin{maintheorem}
+There is no finite edge-connected set of cells $S\subset\Z^2$ with lattice isometries
+$h_1,h_2,h_3,h_4$ such that
+\[
+h_1(X)\cap h_2(S)=\emptyset,\quad h_3(N)\cap h_4(S)=\emptyset,\quad
+h_1(X)\cup h_2(S)=h_3(N)\cup h_4(S).
+\]
+\end{maintheorem}
+
+There is no condition on the common shape $T=h_1(X)\cup h_2(S)$: it need not be connected or simply
+connected, and the size of $S$ is not bounded. Reflections are allowed in all four isometries.
+
+\begin{corollary}\label{cor:table}
+The entry for N and X in Friedman's table of pentomino pairs (reflections allowed) has no solution: no
+polyomino $S$ of any area works. This was the only entry of that table marked ``?''.
+\end{corollary}
+
+The Main Theorem is formally verified in Lean~4 (Section~\ref{sec:lean}). Two further results are
+proved by computer only.
+
+\begin{proposition}[computer-verified]\label{prop:disc}
+Up to congruence there is exactly one finite set of cells $S$, connected or not, for which the
+three conditions of the Main Theorem hold: the three-cell set of Figure~\ref{fig:plover}, which
+consists of one cell and a domino. The common shape $T$ has eight cells. This $S$ is not
+king-connected (no two of its parts share even a corner).
+\end{proposition}
+
+This is the solution that Corey Plover gave on Friedman's page: ``Corey Plover noticed that there are
+smaller solutions if we allow king-connected polyominoes or disconnected polyominoes'', followed by two
+pictures credited to him, one of which (\texttt{S5+X5}) shows this configuration. Proposition~\ref{prop:disc}
+says that for X and N his solution is the only one of any kind, and that allowing king-connected $S$
+does not help.
+
+Friedman's page also has a table ``Non-Flip Pentomino Solutions'', for pentominoes that may not be
+turned over. It is introduced with the sentence ``Corey Plover is not a big fan of flipping polyominoes
+over, so he was interested in the solutions with this restriction.'' That table has seven entries
+marked ``?''.
+
+\begin{proposition}[computer-verified, not formalized]\label{prop:noflip}
+If copies are taken under rotations and translations only, none of the seven pairs marked ``?'' in the
+non-flip table, namely I and F, I and F$'$, L and X, L$'$ and X, N and X, N$'$ and X, and W and T
+(primes denote mirror images), has an edge-connected $S$.
+\end{proposition}
+
+The pairs N--X and N$'$--X also follow from the Main Theorem, since a solution with rotations only is
+in particular a solution with reflections allowed (Remark~\ref{rem:NX}). The other five rest on the
+computation of Section~\ref{sec:noflip}.
+
+\subsection*{What is not claimed} We do not determine the smallest $S$ for any pair beyond what the page
+already lists; in particular we have not reproduced the value $23$ in either table. We have not
+checked whether the X--N case was settled elsewhere after the last change to Friedman's page. The
+saved copy of the page that we used (retrieved on December 4, 2026) ends with ``Last updated
+4/19/09.'' but contains a passage beginning ``In 2012, George Sicherman studied the problem for triples of
+pentominoes''; in that copy the entry is still ``?''. Pairs of hexominoes and other polyforms are not
+treated (Section~\ref{sec:open}).
+
+\subsection*{Credits} The problem and both tables are from Friedman's page \cite{F}. The page credits
+Corey Plover with the picture of the area-$23$ solution for U and X below the first table, with the
+interest in the non-flip version quoted above, and with the king-connected and disconnected solutions,
+among them the configuration of Figure~\ref{fig:plover}. The page credits George Sicherman with later
+additions, among them the study of triples of pentominoes (``In 2012, George Sicherman studied the
+problem for triples of pentominoes''), several of the large hexomino solutions, the three pictures
+under ``Here are the largest known solutions:'' after the non-flip table, and the results for
+pentahexes, polyiamonds, polyaboloes, polylines, pentacubes and pentapents.
+
+\subsection*{Outline} Section~\ref{sec:setting} fixes the setting and reduces the problem to a normal
+form with one isometry $g$. Section~\ref{sec:plover} describes the disconnected solution.
+Section~\ref{sec:lemmas} proves four lemmas: the shape is a union of $g$-chains and finite $g$-orbits
+(Lemma~\ref{lem:chains}), $g$ and the chain lengths are bounded (Lemma~\ref{lem:bounds}), two cells of
+$X$ on one orbit bound the chains (Lemma~\ref{lem:orbit}), and isometries of infinite order have no
+finite orbits (Lemma~\ref{lem:nocycle}). Section~\ref{sec:cert} describes the finite computation that
+completes the proof and gives its exact counts. Section~\ref{sec:checks} lists independent checks.
+Section~\ref{sec:lean} describes the Lean formalization, Section~\ref{sec:noflip} the non-flip table,
+and Section~\ref{sec:open} what remains open.
+
+\subsection*{How this proof was found} The argument, the programs, the Lean code and most of the text
+were produced by the AI system Claude (Anthropic), working under the author's direction, together with
+computer search. The proofs and the computations were checked by a separate AI review pass, which also
+wrote its own search programs (Section~\ref{sec:checks}); its remarks on an earlier version are
+incorporated. No human mathematician has reviewed this paper.
+
+\subsection*{Programs and Lean code} The programs, their outputs and the Lean code are public at \codeurl.
+File names refer to that repository: programs and logs are in \texttt{code/}, the reviewer's in
+\texttt{review/v1/}, the Lean project in \texttt{lean/}; \texttt{numbers.md} gives the source of every number.
+
+\section{Setting}\label{sec:setting}
+
+\subsection{Lattice isometries}
+Let $\Dm$ be the group of the eight matrices listed in the introduction (the signed permutation
+matrices) and $\G=\{p\mapsto Ap+b:\ A\in\Dm,\ b\in\Z^2\}$. Elements of $\G$ with $\det A=1$ are
+\emph{direct}. Every element of $\G$ maps cells to cells and preserves edge-adjacency, so it maps
+edge-connected sets to edge-connected sets.
+
+\begin{remark}\label{rem:iso}
+These are all the motions that matter. Let $\varphi$ be an isometry of the plane that maps the union of
+the closed unit squares of a polyomino onto a union of closed unit squares of the grid. The boundary of
+the image consists of axis-parallel segments, so the linear part of $\varphi$ maps the coordinate
+directions to coordinate directions and lies in $\Dm$; a square is mapped to a square of the grid, so
+its centre goes to a point of $\Z^2$, and $\varphi$ restricted to the centres is in $\G$. Rotations about
+half-integer points, reflections in half-integer or diagonal lines and all glide reflections of the grid
+are of this form.
+\end{remark}
+
+\subsection{The problem}
+Let $P_1,P_2$ be finite sets of cells with $|P_1|=|P_2|$. A finite set $S$ \emph{works} for
+$(P_1,P_2)$ if there are $h_1,\dots,h_4\in\G$ with
+\begin{equation}\label{eq:tiling}
+h_1(P_1)\cap h_2(S)=\emptyset,\quad h_3(P_2)\cap h_4(S)=\emptyset,\quad h_1(P_1)\cup h_2(S)=h_3(P_2)\cup h_4(S).
+\end{equation}
+In the \emph{non-flip} version all $h_i$ must be direct. Friedman's problem asks for the least $|S|$
+over edge-connected $S$ (``a polyomino S''); the king-connected and disconnected $S$ appear on the page
+only as Plover's separate remark. The page does not impose a condition on the common shape $T$, and
+neither do we.
+
+The table ``Pentomino Solutions'' is for copies with reflections allowed. This is consistent with the
+page: the pair I and F has the value $5$ there, while the non-flip table has ``?'' for I and F and for
+I and F$'$. Under this reading our brute-force search reproduces every entry of the table that is at most
+$8$ (Section~\ref{sec:checks}).
+
+\subsection{Normal form}\label{ssec:normal}
+Suppose $S$ works for $(P_1,P_2)$. Applying $h_1^{-1}$ to \eqref{eq:tiling} we may assume $h_1=\mathrm{id}$.
+Put $S_1=h_2(S)$, $S_2=h_4(S)$, $P_2'=h_3(P_2)$ and $g=h_2h_4^{-1}\in\G$. Then
+\begin{equation}\label{eq:normal}
+T=P_1\sqcup S_1=P_2'\sqcup S_2,\qquad g(S_2)=S_1,
+\end{equation}
+$S_1$ is a copy of $S$, and $S_1$ is edge-connected if and only if $S$ is. Conversely, \eqref{eq:normal}
+with a finite $T$, a copy $P_2'$ of $P_2$ and $g\in\G$ shows that $S=S_1$ works. If $P_1$ is not a copy of
+$P_2$, then $g\ne\mathrm{id}$, since $g=\mathrm{id}$ gives $S_1=S_2$ and $P_1=T\setminus S_1=P_2'$. In
+the non-flip version $g$ is direct and $P_2'$ is a direct copy.
+
+\subsection{Types of isometries}\label{ssec:types}
+Every $g\in\G\setminus\{\mathrm{id}\}$, $g(p)=Ap+b$, is of one of five kinds.
+\begin{itemize}
+\item $A=I$: a \emph{translation} by $v=b\ne0$; infinite order.
+\item $A$ a rotation by $\pm90^\circ$: a \emph{quarter-turn} about a point $c$; order $4$.
+\item $A=-I$: a \emph{half-turn} about $b/2$; order $2$.
+\item $A$ a reflection matrix: then $A^2=I$ and $g^2(p)=p+u$ with $u=b+Ab\in\Z^2$, and $Au=u$. If $u=0$,
+  $g$ is a \emph{reflection} (order $2$). If $u\ne0$, $g$ is a \emph{glide reflection}: $g=\tau_w\circ\sigma$
+  with $\sigma$ the reflection in a line $\ell$ parallel to $u$ and $\tau_w$ the translation by
+  $w=u/2$; infinite order. Since $u$ is a nonzero integer vector fixed by $A$, it is $(2b_1,0)$,
+  $(0,2b_2)$ or a nonzero multiple of $(1,\pm1)$, so $|w|\ge 1/\sqrt2>1/2$.
+\end{itemize}
+
+\section{The disconnected configuration}\label{sec:plover}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.52]
+% figure 2 (fig2_tikz_v1.tex)
+\fill[xcol] (-0.50,-0.50) rectangle ++(1,1);
+\fill[xcol] (0.50,-0.50) rectangle ++(1,1);
+\fill[xcol] (-1.50,-0.50) rectangle ++(1,1);
+\fill[xcol] (-0.50,0.50) rectangle ++(1,1);
+\fill[xcol] (-0.50,-1.50) rectangle ++(1,1);
+\fill[scol] (-1.50,-1.50) rectangle ++(1,1);
+\fill[scol] (0.50,-1.50) rectangle ++(1,1);
+\fill[scol] (0.50,-2.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-0.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (0.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-1.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-0.50,0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-0.50,-1.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (-1.50,-1.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (0.50,-1.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (0.50,-2.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (1.50,-0.50)--(1.50,0.50);
+\draw[line width=1.4pt] (0.50,0.50)--(1.50,0.50);
+\draw[line width=1.4pt] (-1.50,-0.50)--(-1.50,0.50);
+\draw[line width=1.4pt] (-1.50,0.50)--(-0.50,0.50);
+\draw[line width=1.4pt] (0.50,0.50)--(0.50,1.50);
+\draw[line width=1.4pt] (-0.50,0.50)--(-0.50,1.50);
+\draw[line width=1.4pt] (-0.50,1.50)--(0.50,1.50);
+\draw[line width=1.4pt] (-0.50,-1.50)--(0.50,-1.50);
+\draw[line width=1.4pt] (-1.50,-1.50)--(-1.50,-0.50);
+\draw[line width=1.4pt] (-1.50,-1.50)--(-0.50,-1.50);
+\draw[line width=1.4pt] (1.50,-1.50)--(1.50,-0.50);
+\draw[line width=1.4pt] (1.50,-2.50)--(1.50,-1.50);
+\draw[line width=1.4pt] (0.50,-2.50)--(0.50,-1.50);
+\draw[line width=1.4pt] (0.50,-2.50)--(1.50,-2.50);
+\node at (0,-3.1) {$X\sqcup S$};
+\node at (2.5,-0.5) {\Large $=$};
+\fill[ncol] (4.50,-0.50) rectangle ++(1,1);
+\fill[scol] (5.50,-0.50) rectangle ++(1,1);
+\fill[scol] (3.50,-0.50) rectangle ++(1,1);
+\fill[ncol] (4.50,0.50) rectangle ++(1,1);
+\fill[ncol] (4.50,-1.50) rectangle ++(1,1);
+\fill[scol] (3.50,-1.50) rectangle ++(1,1);
+\fill[ncol] (5.50,-1.50) rectangle ++(1,1);
+\fill[ncol] (5.50,-2.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (4.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (5.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (3.50,-0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (4.50,0.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (4.50,-1.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (3.50,-1.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (5.50,-1.50) rectangle ++(1,1);
+\draw[white,line width=0.6pt] (5.50,-2.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (6.50,-0.50)--(6.50,0.50);
+\draw[line width=1.4pt] (5.50,0.50)--(6.50,0.50);
+\draw[line width=1.4pt] (3.50,-0.50)--(3.50,0.50);
+\draw[line width=1.4pt] (3.50,0.50)--(4.50,0.50);
+\draw[line width=1.4pt] (5.50,0.50)--(5.50,1.50);
+\draw[line width=1.4pt] (4.50,0.50)--(4.50,1.50);
+\draw[line width=1.4pt] (4.50,1.50)--(5.50,1.50);
+\draw[line width=1.4pt] (4.50,-1.50)--(5.50,-1.50);
+\draw[line width=1.4pt] (3.50,-1.50)--(3.50,-0.50);
+\draw[line width=1.4pt] (3.50,-1.50)--(4.50,-1.50);
+\draw[line width=1.4pt] (6.50,-1.50)--(6.50,-0.50);
+\draw[line width=1.4pt] (6.50,-2.50)--(6.50,-1.50);
+\draw[line width=1.4pt] (5.50,-2.50)--(5.50,-1.50);
+\draw[line width=1.4pt] (5.50,-2.50)--(6.50,-2.50);
+\node at (5.0,-3.1) {$N'\sqcup S'$};
+\fill[black!8] (10.00,-0.50) rectangle ++(1,1);
+\fill[black!8] (11.00,-0.50) rectangle ++(1,1);
+\fill[black!8] (9.00,-0.50) rectangle ++(1,1);
+\fill[black!8] (10.00,0.50) rectangle ++(1,1);
+\fill[black!8] (10.00,-1.50) rectangle ++(1,1);
+\fill[black!8] (9.00,-1.50) rectangle ++(1,1);
+\fill[black!8] (11.00,-1.50) rectangle ++(1,1);
+\fill[black!8] (11.00,-2.50) rectangle ++(1,1);
+\draw[black!35,line width=0.6pt] (10.00,-0.50) rectangle ++(1,1);
+\draw[black!35,line width=0.6pt] (11.00,-0.50) rectangle ++(1,1);
+\draw[black!35,line width=0.6pt] (9.00,-0.50) rectangle ++(1,1);
+\draw[black!35,line width=0.6pt] (10.00,0.50) rectangle ++(1,1);
+\draw[black!35,line width=0.6pt] (10.00,-1.50) rectangle ++(1,1);
+\draw[black!35,line width=0.6pt] (9.00,-1.50) rectangle ++(1,1);
+\draw[black!35,line width=0.6pt] (11.00,-1.50) rectangle ++(1,1);
+\draw[black!35,line width=0.6pt] (11.00,-2.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (12.00,-0.50)--(12.00,0.50);
+\draw[line width=1.4pt] (11.00,0.50)--(12.00,0.50);
+\draw[line width=1.4pt] (9.00,-0.50)--(9.00,0.50);
+\draw[line width=1.4pt] (9.00,0.50)--(10.00,0.50);
+\draw[line width=1.4pt] (11.00,0.50)--(11.00,1.50);
+\draw[line width=1.4pt] (10.00,0.50)--(10.00,1.50);
+\draw[line width=1.4pt] (10.00,1.50)--(11.00,1.50);
+\draw[line width=1.4pt] (10.00,-1.50)--(11.00,-1.50);
+\draw[line width=1.4pt] (9.00,-1.50)--(9.00,-0.50);
+\draw[line width=1.4pt] (9.00,-1.50)--(10.00,-1.50);
+\draw[line width=1.4pt] (12.00,-1.50)--(12.00,-0.50);
+\draw[line width=1.4pt] (12.00,-2.50)--(12.00,-1.50);
+\draw[line width=1.4pt] (11.00,-2.50)--(11.00,-1.50);
+\draw[line width=1.4pt] (11.00,-2.50)--(12.00,-2.50);
+\fill[xcol!90!black] (10.50,0.00) circle (2.2pt);
+\fill[xcol!90!black] (11.50,0.00) circle (2.2pt);
+\fill[xcol!90!black] (9.50,0.00) circle (2.2pt);
+\fill[xcol!90!black] (10.50,1.00) circle (2.2pt);
+\fill[xcol!90!black] (10.50,-1.00) circle (2.2pt);
+\draw[ncol!80!black,line width=1.1pt] (10.50,1.00) circle (4.2pt);
+\draw[ncol!80!black,line width=1.1pt] (10.50,0.00) circle (4.2pt);
+\draw[ncol!80!black,line width=1.1pt] (10.50,-1.00) circle (4.2pt);
+\draw[ncol!80!black,line width=1.1pt] (11.50,-1.00) circle (4.2pt);
+\draw[ncol!80!black,line width=1.1pt] (11.50,-2.00) circle (4.2pt);
+\draw[->,>=stealth,line width=0.8pt,shorten >=4.5pt,shorten <=3pt] (11.50,0.00) to[bend right=25] (9.50,-1.00);
+\draw[->,>=stealth,line width=0.8pt,shorten >=4.5pt,shorten <=3pt] (9.50,-1.00) to[bend right=25] (11.50,-2.00);
+\draw[->,>=stealth,line width=0.8pt,shorten >=4.5pt,shorten <=3pt] (9.50,0.00) to[bend left=25] (11.50,-1.00);
+\node at (10.5,-3.1) {chains of $g$};
+\end{tikzpicture}
+\caption{The unique solution with disconnected $S$ (Proposition~\ref{prop:disc}), as on Friedman's page
+(picture \texttt{S5+X5}, credited to Corey Plover). Left: $T=X\sqcup S$ (blue $X$, green $S$).
+Middle: $T=N'\sqcup S'$ (orange $N'$, green $S'$). Right: the chains of the glide reflection
+$g(x,y)=(-x,y-1)$, which maps $S'$ onto $S$; dots mark the cells of $X$, rings the cells of $N'$.}
+\label{fig:plover}
+\end{figure}
+
+In the coordinates of Figure~\ref{fig:plover},
+\begin{align*}
+S&=\{(-1,-1),(1,-1),(1,-2)\},\\
+N'&=\{(0,1),(0,0),(0,-1),(1,-1),(1,-2)\},\\
+S'&=\{(-1,0),(-1,-1),(1,0)\}.
+\end{align*}
+$X$ and $S$ are disjoint, $N'$ is a copy of $N$, $T=X\cup S=N'\sqcup S'$ has eight cells, and the glide
+reflection $g(x,y)=(-x,y-1)$ maps $S'$ onto $S$. The cell $(-1,-1)$ of $S$ and the domino
+$\{(1,-1),(1,-2)\}$ do not touch, not even at a corner. In the language of Section~\ref{sec:lemmas}, the
+chains are $(1,0)\to(-1,-1)\to(1,-2)$ and $(-1,0)\to(1,-1)$, and the cells $(0,0)$, $(0,1)$, $(0,-1)$ of
+$X$ lie in $N'$ (chains of length $0$). All of this is checked by a short program
+(\texttt{paper\_checks\_v1.py}); Lean checks the mirror image of this configuration (Section~\ref{sec:lean}).
+
+\section{Chains, bounds and orbits}\label{sec:lemmas}
+
+Throughout this section $P_1,P_2$ are finite sets of cells of the same size $n$, $P_1$ is not a copy
+of $P_2$ (not a direct copy, in the non-flip version), and \eqref{eq:normal} holds with $g\ne\mathrm{id}$.
+
+\begin{lemma}[chains and cycles]\label{lem:chains}
+For every $x\in P_1$ there is a unique $k_x\ge0$ such that the cells $g^t(x)$, $0\le t\le k_x$, are
+distinct cells of $T$, $g^t(x)\notin P_1$ for $1\le t\le k_x$, $g^t(x)\notin P_2'$ for $0\le t<k_x$, and
+$g^{k_x}(x)\in P_2'$. The \emph{chains} $C_x=\{g^t(x):0\le t\le k_x\}$ are pairwise disjoint,
+$P_2'=\{g^{k_x}(x):x\in P_1\}$, and $T\setminus\bigcup_xC_x$ is a union of finite $g$-orbits contained in
+$T\setminus(P_1\cup P_2')$.
+
+Conversely, let $g\in\G$ and $k:P_1\to\Z_{\ge0}$ be such that $P_2'=\{g^{k_x}(x)\}$ is a copy of $P_2$, the
+sets $C_x$ satisfy the conditions above and are pairwise disjoint, and let $O$ be a finite union of
+finite $g$-orbits disjoint from all $C_x$. Then $T=\bigcup_xC_x\cup O$ satisfies \eqref{eq:normal} with
+$S_1=T\setminus P_1$ and $S_2=T\setminus P_2'$.
+\end{lemma}
+
+\begin{proof}
+Draw an arrow $c\to g(c)$ from every $c\in S_2=T\setminus P_2'$. Its head lies in $g(S_2)=S_1\subseteq
+T$. A cell of $T$ has an outgoing arrow if and only if it is not in $P_2'$, and an incoming arrow if
+and only if it lies in $S_1=T\setminus P_1$; it has at most one of each, since $g$ is injective. A finite
+directed graph in which every vertex has in- and out-degree at most one is a disjoint union of directed
+paths and directed cycles. A path starts at a vertex without incoming arrow, that is in $P_1$, ends at a
+vertex without outgoing arrow, that is in $P_2'$, and its inner vertices lie in neither set; a cycle
+avoids $P_1\cup P_2'$ and is a finite $g$-orbit. Every $x\in P_1$ starts exactly one path, which is
+$x,g(x),\dots,g^{k_x}(x)$ for some $k_x$; the paths are disjoint, so their $n$ end points are $n$
+distinct cells of $P_2'$, which is all of $P_2'$. (A path of length $0$ is a cell of $P_1\cap P_2'$.)
+
+For the converse, $T\setminus P_2'$ consists of the cells $g^t(x)$ with $0\le t<k_x$ together with $O$,
+and $T\setminus P_1$ consists of the cells $g^t(x)$ with $1\le t\le k_x$ together with $O$; $g$ maps the
+first set onto the second.
+\end{proof}
+
+So a solution is given by $g$, the vector $k=(k_x)_{x\in P_1}$ and the set $O$ of added orbits. Shifting
+all $k_x$ by the same amount changes $P_2'$ by a power of $g$.
+
+\begin{lemma}[bounds]\label{lem:bounds}
+Let $o\in\R^2$, $\rho=\max_{x\in P_1}|x-o|$, $D$ the diameter of $P_2$ (Euclidean, cell centres) and
+$L=D+2\rho$. If $x,x'\in P_1$ and $m=k_x-k_{x'}\ge0$, then $|g^m(o)-o|\le L$. The $k_x$ are not all
+equal; let $K=\max k-\min k\ge1$. Then, according to the type of $g$:
+\begin{enumerate}[label=(\alph*)]
+\item half-turn or reflection: $k_x\in\{0,1\}$ and $|g(o)-o|\le L$;
+\item quarter-turn: $k_x\in\{0,1,2,3\}$ and $|g(o)-o|\le L$;
+\item translation by $v$: $|v|\le L$ and $K\le\lfloor L\rfloor$;
+\item glide reflection, some $k_x-k_{x'}$ odd: $|g(o)-o|\le L$ and $K\le\lfloor 2L\rfloor$;
+\item glide reflection, all $k_x$ of the same parity $q$: with $u$ as in Section~\ref{ssec:types} and
+  $j_x=(k_x-q)/2$, the set $\{x+j_xu:x\in P_1\}$ is a copy of $P_2$, $|u|\le L$ and $\max j-\min j\le\lfloor L\rfloor$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The cells $g^{k_x}(x)$ and $g^{k_{x'}}(x')$ lie in $P_2'$, so their distance is at most $D$. Applying
+the isometry $g^{-k_{x'}}$ gives $|g^m(x)-x'|\le D$, and
+$|g^m(o)-o|\le|g^m(o)-g^m(x)|+|g^m(x)-x'|+|x'-o|\le\rho+D+\rho$. If all $k_x$ equal $k$, then
+$P_2'=g^k(P_1)$ is a copy of $P_1$ (a direct copy if $g$ is direct), which is excluded. Taking $x,x'$
+with $k_x=\max k$, $k_{x'}=\min k$ gives $|g^K(o)-o|\le L$.
+
+(a) $g^2=\mathrm{id}$ and the cells of a chain are distinct, so $k_x\le1$; then $K=1$.
+(b) Similarly $k_x\le3$, and $K\in\{1,2,3\}$. Let $c$ be the centre and $r=|o-c|$. Then
+$|g(o)-o|=|g^3(o)-o|=\sqrt2\,r$ and $|g^2(o)-o|=2r$. If $K\in\{1,3\}$ we get $\sqrt2\,r\le L$; if $K=2$
+we get $2r\le L$, so $\sqrt2\,r\le L/\sqrt2$. In both cases $|g(o)-o|\le L$.
+(c) $g^K(o)-o=Kv$, so $K|v|\le L$; as $K\ge1$ and $|v|\ge1$, $|v|\le L$ and $K\le L$.
+(d) Write $g=\tau_w\circ\sigma$. For even $m$, $g^m(o)-o=mw$. For odd $m$,
+$g^m=\tau_{(m-1)w}\circ g$ and $g(o)-o=w+(\sigma(o)-o)$ with $\sigma(o)-o\perp w$, so
+$|g^m(o)-o|^2=m^2|w|^2+|\sigma(o)-o|^2\ge|g(o)-o|^2$. An odd difference $m$ thus gives $|g(o)-o|\le L$.
+In all cases $|g^m(o)-o|\ge m|w|$, so $K|w|\le L$ and, as $|w|>1/2$, $K<2L$.
+(e) $g^2$ is the translation by $u$, so $g^{k_x}(x)=g^q(x+j_xu)$ and $\{x+j_xu\}=g^{-q}(P_2')$ is a copy
+of $P_2$. Here $K\ge2$ is even and $|g^K(o)-o|=(K/2)|u|\le L$; since $|u|\ge1$, $|u|\le L$ and
+$K/2\le L$.
+\end{proof}
+
+In case (e) the distance from $o$ to the axis of $g$ is not bounded, but the set $\{x+j_xu\}$ is exactly
+what case (c) produces for the translation by $u$. So case (e) is excluded whenever no translation
+$v$ with $|v|\le L$ and no exponent vector of spread at most $\lfloor L\rfloor$ make $\{x+j_xv\}$ a copy of
+$P_2$.
+
+\begin{lemma}[shared orbits]\label{lem:orbit}
+Let $g$ have infinite order and $x\ne x'$ be cells of $P_1$ with $x'=g^s(x)$ for some $s\ge1$. Then
+$k_x\le s-1$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:chains}, $g^t(x)\notin P_1$ for $1\le t\le k_x$. If $k_x\ge s$, the cell
+$g^s(x)=x'\in P_1$ would be such a cell.
+\end{proof}
+
+For an isometry of infinite order, call the vector $e=k-\min k$ the \emph{pattern} of $k$. For a
+translation, whether $P_2'$ is a copy of $P_2$ depends only on $e$; for a glide reflection, only on $e$
+and the parity of $\min k$, since shifting $k$ by $2$ moves $P_2'$ by $g^2$. Lemma~\ref{lem:orbit} bounds
+$\min k\le s-1-e_x$ whenever some cell $x$ of $P_1$ reaches another cell of $P_1$ along its orbit.
+
+\begin{lemma}[no cycles]\label{lem:nocycle}
+If $g$ is a translation or a glide reflection, then $g$ has no finite orbit. Hence $T=\bigcup_xC_x$ and
+$S_1=\{g^t(x):x\in P_1,\ 1\le t\le k_x\}$ is determined by $g$ and $k$.
+\end{lemma}
+
+\begin{proof}
+A translation by $v\ne0$ moves every point by $nv\ne0$ after $n$ steps. For a glide reflection,
+$g^{2n}(p)=p+nu\ne p$ for $n\ge1$, and $g^{2n+1}(p)=p$ would give $g^{4n+2}(p)=p$. Lemma~\ref{lem:chains}
+finishes the proof.
+\end{proof}
+
+\section{The finite certificate}\label{sec:cert}
+
+We now take $P_1=X$ and $P_2=N$ with reflections allowed. Let $o$ be the centre of $X$. Then $\rho=1$,
+$D=\sqrt{10}$ (the distance between $(0,0)$ and $(1,3)$) and $L=2+\sqrt{10}\approx5.162$, so
+$\lfloor L\rfloor=5$, $\lfloor2L\rfloor=10$ and $\sqrt2L\approx7.301$. Lemmas~\ref{lem:chains}--\ref{lem:nocycle}
+leave finitely many cases, and the program \texttt{certify\_v2.py} runs through them. It uses $\sqrt2L$
+in place of $L$ for the bound on $|g(o)-o|$, which only enlarges the search; in its coordinates
+$o=(1,-1)$, and it searches $b$ in the box $|b|_\infty\le11$, which contains every $g$ with
+$|g(o)-o|\le\sqrt2L$. A \emph{candidate} is a pair $(g,k)$ for which $\{g^{k_x}(x)\}$ is a copy of $N$.
+
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Finite order} (Lemma~\ref{lem:bounds}(a),(b)): all $g\ne\mathrm{id}$ of finite order with
+  $|g(o)-o|\le\sqrt2L$, and all $k$ with $0\le k_x\le\operatorname{ord}(g)-1$.
+\item \emph{Translations} (Lemma~\ref{lem:bounds}(c),(e)): all translations $v$ with $|v|\le L$ and all
+  patterns with $\min k=0$ and $\max k\le5$.
+\item \emph{Glide reflections} (Lemma~\ref{lem:bounds}(d)): all glide reflections with $|g(o)-o|\le\sqrt2L$, and
+  all pairs (pattern, parity of $\min k$) with $\max e\le10$. For every such family that gives a copy of
+  $N$ the program looks for two cells of $X$ on one orbit and takes the bound of Lemma~\ref{lem:orbit};
+  a family without such a pair would be reported as \emph{open}. It then runs through every $\min k$ of
+  the right parity up to that bound, checks the conditions of Lemma~\ref{lem:chains} and, for the
+  chains that pass, tests whether $S_1$ of Lemma~\ref{lem:nocycle} is edge-connected.
+\end{enumerate}
+The program reports the case analysis as complete only if there is no open family and no translation
+candidate (the latter is what case (e) needs); otherwise it stops with an ``undecided'' verdict.
+
+\begin{table}[ht]
+\centering
+\caption{The run of \texttt{certify\_v2.py} for X and N, reflections allowed
+(log \texttt{certify\_open\_v2.log}). The search ranges are: (i) $|g(o)-o|\le7.301$ and
+$k_x\le\operatorname{ord}(g)-1$; (ii) $|v|\le5.162$ and spread $\le5$; (iii) $|g(o)-o|\le7.301$ and
+spread $\le10$. In (iii) all $576$ families have a shared orbit (no open family);
+the bounds of Lemma~\ref{lem:orbit} leave $8$ exponent vectors, all of which satisfy the chain conditions.}
+\label{tab:cert}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+case & isometries & candidates & chains valid & $S$ connected\\
+\midrule
+(i) finite order & $583$ & $0$ & $0$ & $0$\\
+(ii) translations & $88$ & $0$ & -- & --\\
+(iii) glide reflections & $656$ & $576$ families & $8$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of the Main Theorem]
+Suppose $S$ works. Bring it to the normal form \eqref{eq:normal} with $P_1=X$, $P_2'$ a copy of $N$ and
+$g\ne\mathrm{id}$ (Section~\ref{ssec:normal}; $X$ is not a copy of $N$). Let $k$ be the vector of
+Lemma~\ref{lem:chains}. If $g$ has finite order, $(g,k)$ is a candidate of (i), and there is none. If $g$
+is a translation, or a glide reflection with all $k_x$ of one parity, Lemma~\ref{lem:bounds}(c),(e)
+produce a candidate of (ii), and there is none. If $g$ is a glide reflection with mixed parities, the
+pattern and parity of $k$ form one of the $576$ families of (iii), and by Lemma~\ref{lem:orbit} $\min k$
+is at most the bound used by the program; so $k$ is one of the $8$ exponent vectors that the program
+examines. By Lemma~\ref{lem:nocycle}, $S_1$ is the set computed by the program, and in all $8$ cases it
+has three cells and is not edge-connected. So $S$ is not edge-connected, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:disc}]
+The proof above never used that $S$ is connected before its last sentence. So every finite $S$ for which
+\eqref{eq:tiling} holds comes from one of the $8$ configurations of (iii), and by the converse part of
+Lemma~\ref{lem:chains} each of them is a solution. Their eight shapes $T$ are the images of one
+eight-cell shape under the eight symmetries of $X$, and each $S$ has three cells and is neither
+edge-connected nor king-connected (\texttt{certify\_open\_v2.log} and \texttt{paper\_checks\_v1.log}).
+The shape is the one of Figure~\ref{fig:plover}. The independent method of Section~\ref{sec:checks}(a)
+finds the same eight shapes $T$ and no other.
+\end{proof}
+
+Corollary~\ref{cor:table} is the Main Theorem read in Friedman's terms. Proposition~\ref{prop:disc}
+rests on the program, not on Lean: the formalization proves only the Main Theorem, and that Plover's
+$S$ satisfies the tiling equation and is disconnected.
+
+\section{Independent checks}\label{sec:checks}
+
+\emph{(a) Forced closure} (\texttt{closure\_v2.c}). This program does not use chains or patterns. For
+each $g\ne\mathrm{id}$ with $|b|_\infty\le12$ and each copy $P_2'$ of $N$ (eight orientations,
+translations $|t|_\infty\le16$), it builds the smallest set that must lie in $T$: a cell of $T\setminus
+P_2'$ forces $g(c)\in T$, and a cell of $T\setminus X$ forces $g^{-1}(c)\in T$. The smallest such set is a
+solution exactly when no forced cell lands in $X$ (forwards) or in $P_2'$ (backwards). For $g$ of
+infinite order, the linear function $\ell(p)=\langle u,p\rangle$ with $u$ the translation part of $g^2$
+satisfies $\ell(g(p))=\ell(p)+\langle u,b\rangle$ with $\langle u,b\rangle>0$; a forced cell outside
+$P_2'$ with $\ell$ above $\max\ell(P_2')$ (or outside $X$ with $\ell$ below $\min\ell(X)$) forces infinitely
+many cells, and the case is recorded as \emph{infinite}. Any case that leaves the box without this
+certificate is counted as \emph{undecided}.
+
+\begin{table}[ht]
+\centering
+\caption{Forced closure for X and N. None of the $8$ solutions has $g$ of finite order; they are the
+eight shapes of Proposition~\ref{prop:disc}. Logs: \texttt{closure\_XS\_B12\_T16\_v2.log} and
+\texttt{closure\_XS\_B16\_T24\_v2.log}.}
+\label{tab:closure}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+box & cases & inconsist. & infinite & solutions & conn. & undecided\\
+\midrule
+$|b|\le12$, $|t|\le16$ & $43\,551\,288$ & $18\,248\,175$ & $25\,303\,105$ & $8$ & $0$ & $0$\\
+$|b|\le16$, $|t|\le24$ & $167\,320\,888$ & $68\,183\,259$ & $99\,137\,621$ & $8$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+That the boxes are large enough rests on Lemmas~\ref{lem:bounds} and~\ref{lem:orbit}; within the boxes
+every case is decided. As positive controls the same program, run on pairs with known solutions, gives
+smallest connected $S$ of sizes $5$, $7$, $4$ and $5$ for I--X, L--X, W--T and V--X, as in the table
+(\texttt{closure\_sanity\_v2.log}). For U--X the smallest forced set is never connected; there the
+connected solutions need added finite orbits, which the closure does not add.
+
+\emph{(b) Brute force} (\texttt{brute.c}). This program uses none of the lemmas. It generates every free
+polyomino $S$ with $n$ cells and tests all placements of $X$, $N$ and the copies of $S$. For
+$n=1,\dots,14$ it finds no solution; at $n=14$ it tests all $901\,971$ free polyominoes (the counts agree
+with OEIS A000105 \cite{OEIS}). The run took 12 min 40 s (\texttt{brute\_SX\_n14\_v2.log}). The
+reviewer's own brute-force program, written separately, found no solution for $n\le15$
+($3\,426\,576$ free polyominoes at $n=15$; \texttt{review/v1/rbrute\_XN\_flip\_n15.log}).
+
+\emph{(c) A second chain search.} The program \texttt{review/v1/rchain.py} of the reviewer enumerates the
+placements of $N$ instead of exponent vectors, over all $6\,727$ isometries $g\ne\mathrm{id}$ with
+$|b|_\infty\le14$ and exponents up to $16$. It finds no candidate among reflections, half-turns,
+quarter-turns and translations, $12$ glide reflections with candidates, $576$ families, $8$ valid chain
+configurations and $0$ with connected $S$
+(\texttt{review/v1/rchain\_XN\_flip.log}).
+
+\emph{(d) The whole tables.} \texttt{table\_full\_v2.py} reads both tables from the saved page and checks
+every entry: $66$ entries of the first table and $153$ of the non-flip table. For a numerical entry
+$v\le8$ the brute-force minimum must equal $v$ ($64$ and $143$ entries); for every numerical entry the
+chain search must find some $S$; for an entry ``?'' the certificate must report no solution, no open
+family and no translation candidate. There are $0$ mismatches (\texttt{table\_full\_flip\_v2.log},
+\texttt{table\_full\_noflip\_v2.log}). The entries $23$ (U--X in the first table; U--X, V--X and W--X in the
+non-flip table) were only checked to have some solution, not their minimum.
+
+\emph{(e) The certificate does not err towards ``impossible''.} On eleven pairs that have solutions
+(\texttt{certify\_sanity\_v2.log}), \texttt{certify\_v2.py} either finds solutions (U--X, V--X with
+reflections; I--U, U--X, V--X, W--X without) or reports open families and hence ``undecided'' (L--X, W--T,
+I--F with reflections; I--X, Z--X without). In no case does it report ``impossible''.
+
+\section{The Lean formalization}\label{sec:lean}
+
+The Main Theorem is formalized in Lean~4 with Mathlib in the directory \texttt{lean/} of the repository,
+$1\,410$ lines in eight files (toolchain \texttt{leanprover/lean4:v4.37.0-rc1}; Mathlib at its tag
+\texttt{v4.37.0-rc1}, commit \texttt{31ce06e}, as pinned in \texttt{lake-manifest.json}). The statement, in \texttt{Problem4/Final.lean}, is
+\begin{flushleft}\small\frenchspacing
+\texttt{theorem no\_solution (S : Finset Cell) (hS : EdgeConnected S)}\\
+\texttt{\ \ \ \ (h1 h2 h3 h4 : LIso) :}\\
+\texttt{\ \ $\lnot$ (Disjoint (Xset.image h1.app) (S.image h2.app) $\land$}\\
+\texttt{\ \ \ \ Disjoint (Nset.image h3.app) (S.image h4.app) $\land$}\\
+\texttt{\ \ \ \ Xset.image h1.app $\cup$ S.image h2.app =}\\
+\texttt{\ \ \ \ \ \ Nset.image h3.app $\cup$ S.image h4.app)}
+\end{flushleft}
+in the namespace \texttt{P4}. The command \texttt{\#print axioms P4.no\_solution} reports
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}, the standard axioms (log \texttt{lean/build\_all\_m5.log}).
+The code contains no \texttt{sorry}, no \texttt{admit}, no declared axiom and no \texttt{native\_decide};
+the theorem has no hypotheses beyond those displayed.
+
+\subsection*{Definitions a reader must check} Lean guarantees the proof, not that the statement
+says what the problem asks. The statement uses only these definitions (\texttt{Basic.lean},
+\texttt{Final.lean}) and Mathlib's \texttt{Finset}, \texttt{Disjoint}, \texttt{image} and $\cup$:
+\begin{itemize}
+\item \texttt{Cell := $\Z\times\Z$}.
+\item \texttt{lin a p} for \texttt{a} $<8$: the maps $(x,y)\mapsto(x,y)$, $(-y,x)$, $(-x,-y)$, $(y,-x)$,
+  $(-x,y)$, $(x,-y)$, $(y,x)$, $(-y,-x)$, that is the eight matrices of $\Dm$.
+\item \texttt{LIso}: a structure with \texttt{a} $<8$ and \texttt{b : Cell}; \texttt{h.app p = lin h.a p + h.b}.
+  These are exactly the elements of $\G$.
+\item \texttt{Xset = \{(0,0),(1,0),(-1,0),(0,1),(0,-1)\}} and\\
+  \texttt{Nset = \{(0,0),(0,1),(0,2),(1,2),(1,3)\}}, the sets $X$ and $N$ of Figure~\ref{fig:XN}.
+\item \texttt{adj p q}: $|p_1-q_1|+|p_2-q_2|=1$; \texttt{EdgeConnected S}: $S$ is nonempty and any two
+  cells of $S$ are related by the reflexive--transitive closure of ``both in $S$ and \texttt{adj}''.
+\end{itemize}
+$S$ is any \texttt{Finset}, so its size is not bounded; $T$ does not occur in the statement.
+
+\subsection*{What is formalized} The proof first applies the inverse of \texttt{h1} and reaches the normal
+form \eqref{eq:normal} (\texttt{Sol} in \texttt{Main.lean}, theorem \texttt{main\_normalized}). It then
+proves Lemma~\ref{lem:chains} (\texttt{Sol.chain}), the bounds of Lemma~\ref{lem:bounds} including the
+reduction of case (e) to translations (\texttt{Bounds.lean}, \texttt{Closed.lean}), Lemma~\ref{lem:orbit},
+and Lemma~\ref{lem:nocycle} for glide reflections (\texttt{glide\_aperiodic}). The bounds are re-derived
+in the maximum norm with $X$ centred at the origin: $|b|_\infty\le8$, and the exponents minus their
+minimum are at most $10$ for translations and glide reflections, $3$ for quarter-turns and $1$ for
+half-turns and reflections (\texttt{Check.lean}). The finite part is a Boolean function \texttt{coreA a}
+for each linear part \texttt{a}; it replaces ``is a copy of $N$'' by necessary conditions (one cell and
+one orientation account for the other four cells, no cell is isolated, all differences occur inside a
+copy of $N$), and for each glide reflection that passes them it checks a certificate: two cells of $X$ on
+one orbit, and for every admissible shift either a violated chain condition or an isolated cell of $S$.
+Its soundness is proved in Lean (\texttt{CoreSound.lean}), and the eight values \texttt{coreA 0},
+\dots, \texttt{coreA 7} are evaluated by the kernel with \texttt{decide +kernel}
+(\texttt{Kernel.lean}); the build of this part took 4 min 3 s (\texttt{lean/build\_kernel\_m5.log}).
+
+\subsection*{Non-vacuity} \texttt{plover\_equation} checks that for the three-cell set
+\texttt{Splover = \{(-1,-2),(-1,-1),(1,-1)\}} (the mirror image of the $S$ in Figure~\ref{fig:plover}) and
+explicit isometries the three conditions of the statement hold, and \texttt{plover\_not\_connected} that
+this set is not edge-connected. So the hypothesis \texttt{hS} is what the theorem uses.
+
+\subsection*{What is not formalized} Proposition~\ref{prop:disc} beyond this one example (the
+classification of all disconnected solutions); Proposition~\ref{prop:noflip}; the checks of
+Section~\ref{sec:checks}; and the reading of Friedman's problem in Section~\ref{sec:setting}.
+
+\section{The non-flip table}\label{sec:noflip}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.32]
+% figure 3 (fig3_tikz_v1.tex)
+\fill[black!15] (-0.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (0.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (1.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (2.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (3.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (-0.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (0.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (1.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (2.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (3.50,-0.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (-0.50,-0.50)--(-0.50,0.50);
+\draw[line width=1.4pt] (-0.50,0.50)--(0.50,0.50);
+\draw[line width=1.4pt] (-0.50,-0.50)--(0.50,-0.50);
+\draw[line width=1.4pt] (0.50,0.50)--(1.50,0.50);
+\draw[line width=1.4pt] (0.50,-0.50)--(1.50,-0.50);
+\draw[line width=1.4pt] (1.50,0.50)--(2.50,0.50);
+\draw[line width=1.4pt] (1.50,-0.50)--(2.50,-0.50);
+\draw[line width=1.4pt] (2.50,0.50)--(3.50,0.50);
+\draw[line width=1.4pt] (2.50,-0.50)--(3.50,-0.50);
+\draw[line width=1.4pt] (4.50,-0.50)--(4.50,0.50);
+\draw[line width=1.4pt] (3.50,0.50)--(4.50,0.50);
+\draw[line width=1.4pt] (3.50,-0.50)--(4.50,-0.50);
+\node at (2.00,-4.2) {$I$};
+\fill[black!15] (6.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (7.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (5.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (6.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (6.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (6.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (7.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (5.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (6.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (6.50,-2.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (6.50,-0.50)--(6.50,0.50);
+\draw[line width=1.4pt] (6.50,0.50)--(7.50,0.50);
+\draw[line width=1.4pt] (8.50,-0.50)--(8.50,0.50);
+\draw[line width=1.4pt] (7.50,0.50)--(8.50,0.50);
+\draw[line width=1.4pt] (7.50,-0.50)--(8.50,-0.50);
+\draw[line width=1.4pt] (5.50,-1.50)--(5.50,-0.50);
+\draw[line width=1.4pt] (5.50,-0.50)--(6.50,-0.50);
+\draw[line width=1.4pt] (5.50,-1.50)--(6.50,-1.50);
+\draw[line width=1.4pt] (7.50,-1.50)--(7.50,-0.50);
+\draw[line width=1.4pt] (7.50,-2.50)--(7.50,-1.50);
+\draw[line width=1.4pt] (6.50,-2.50)--(6.50,-1.50);
+\draw[line width=1.4pt] (6.50,-2.50)--(7.50,-2.50);
+\node at (7.00,-4.2) {$F$};
+\fill[black!15] (9.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (10.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (10.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (11.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (10.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (9.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (10.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (10.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (11.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (10.50,-2.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (9.50,-0.50)--(9.50,0.50);
+\draw[line width=1.4pt] (9.50,0.50)--(10.50,0.50);
+\draw[line width=1.4pt] (9.50,-0.50)--(10.50,-0.50);
+\draw[line width=1.4pt] (11.50,-0.50)--(11.50,0.50);
+\draw[line width=1.4pt] (10.50,0.50)--(11.50,0.50);
+\draw[line width=1.4pt] (10.50,-1.50)--(10.50,-0.50);
+\draw[line width=1.4pt] (12.50,-1.50)--(12.50,-0.50);
+\draw[line width=1.4pt] (11.50,-0.50)--(12.50,-0.50);
+\draw[line width=1.4pt] (11.50,-1.50)--(12.50,-1.50);
+\draw[line width=1.4pt] (11.50,-2.50)--(11.50,-1.50);
+\draw[line width=1.4pt] (10.50,-2.50)--(10.50,-1.50);
+\draw[line width=1.4pt] (10.50,-2.50)--(11.50,-2.50);
+\node at (11.00,-4.2) {$F'$};
+\fill[black!15] (13.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (13.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (13.50,-2.50) rectangle ++(1,1);
+\fill[black!15] (13.50,-3.50) rectangle ++(1,1);
+\fill[black!15] (14.50,-3.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (13.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (13.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (13.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (13.50,-3.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (14.50,-3.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (14.50,-0.50)--(14.50,0.50);
+\draw[line width=1.4pt] (13.50,-0.50)--(13.50,0.50);
+\draw[line width=1.4pt] (13.50,0.50)--(14.50,0.50);
+\draw[line width=1.4pt] (14.50,-1.50)--(14.50,-0.50);
+\draw[line width=1.4pt] (13.50,-1.50)--(13.50,-0.50);
+\draw[line width=1.4pt] (14.50,-2.50)--(14.50,-1.50);
+\draw[line width=1.4pt] (13.50,-2.50)--(13.50,-1.50);
+\draw[line width=1.4pt] (13.50,-3.50)--(13.50,-2.50);
+\draw[line width=1.4pt] (13.50,-3.50)--(14.50,-3.50);
+\draw[line width=1.4pt] (15.50,-3.50)--(15.50,-2.50);
+\draw[line width=1.4pt] (14.50,-2.50)--(15.50,-2.50);
+\draw[line width=1.4pt] (14.50,-3.50)--(15.50,-3.50);
+\node at (14.50,-4.2) {$L$};
+\fill[black!15] (17.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (17.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (17.50,-2.50) rectangle ++(1,1);
+\fill[black!15] (16.50,-3.50) rectangle ++(1,1);
+\fill[black!15] (17.50,-3.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (17.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (17.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (17.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (16.50,-3.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (17.50,-3.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (18.50,-0.50)--(18.50,0.50);
+\draw[line width=1.4pt] (17.50,-0.50)--(17.50,0.50);
+\draw[line width=1.4pt] (17.50,0.50)--(18.50,0.50);
+\draw[line width=1.4pt] (18.50,-1.50)--(18.50,-0.50);
+\draw[line width=1.4pt] (17.50,-1.50)--(17.50,-0.50);
+\draw[line width=1.4pt] (18.50,-2.50)--(18.50,-1.50);
+\draw[line width=1.4pt] (17.50,-2.50)--(17.50,-1.50);
+\draw[line width=1.4pt] (16.50,-3.50)--(16.50,-2.50);
+\draw[line width=1.4pt] (16.50,-2.50)--(17.50,-2.50);
+\draw[line width=1.4pt] (16.50,-3.50)--(17.50,-3.50);
+\draw[line width=1.4pt] (18.50,-3.50)--(18.50,-2.50);
+\draw[line width=1.4pt] (17.50,-3.50)--(18.50,-3.50);
+\node at (17.50,-4.2) {$L'$};
+\fill[black!15] (20.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (19.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (20.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (19.50,-2.50) rectangle ++(1,1);
+\fill[black!15] (19.50,-3.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (20.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (19.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (20.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (19.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (19.50,-3.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (21.50,-0.50)--(21.50,0.50);
+\draw[line width=1.4pt] (20.50,-0.50)--(20.50,0.50);
+\draw[line width=1.4pt] (20.50,0.50)--(21.50,0.50);
+\draw[line width=1.4pt] (19.50,-1.50)--(19.50,-0.50);
+\draw[line width=1.4pt] (19.50,-0.50)--(20.50,-0.50);
+\draw[line width=1.4pt] (21.50,-1.50)--(21.50,-0.50);
+\draw[line width=1.4pt] (20.50,-1.50)--(21.50,-1.50);
+\draw[line width=1.4pt] (20.50,-2.50)--(20.50,-1.50);
+\draw[line width=1.4pt] (19.50,-2.50)--(19.50,-1.50);
+\draw[line width=1.4pt] (20.50,-3.50)--(20.50,-2.50);
+\draw[line width=1.4pt] (19.50,-3.50)--(19.50,-2.50);
+\draw[line width=1.4pt] (19.50,-3.50)--(20.50,-3.50);
+\node at (20.50,-4.2) {$N$};
+\fill[black!15] (22.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (22.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (23.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (23.50,-2.50) rectangle ++(1,1);
+\fill[black!15] (23.50,-3.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (22.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (22.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (23.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (23.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (23.50,-3.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (23.50,-0.50)--(23.50,0.50);
+\draw[line width=1.4pt] (22.50,-0.50)--(22.50,0.50);
+\draw[line width=1.4pt] (22.50,0.50)--(23.50,0.50);
+\draw[line width=1.4pt] (22.50,-1.50)--(22.50,-0.50);
+\draw[line width=1.4pt] (22.50,-1.50)--(23.50,-1.50);
+\draw[line width=1.4pt] (24.50,-1.50)--(24.50,-0.50);
+\draw[line width=1.4pt] (23.50,-0.50)--(24.50,-0.50);
+\draw[line width=1.4pt] (24.50,-2.50)--(24.50,-1.50);
+\draw[line width=1.4pt] (23.50,-2.50)--(23.50,-1.50);
+\draw[line width=1.4pt] (24.50,-3.50)--(24.50,-2.50);
+\draw[line width=1.4pt] (23.50,-3.50)--(23.50,-2.50);
+\draw[line width=1.4pt] (23.50,-3.50)--(24.50,-3.50);
+\node at (23.50,-4.2) {$N'$};
+\fill[black!15] (25.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (25.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (26.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (26.50,-2.50) rectangle ++(1,1);
+\fill[black!15] (27.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (25.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (25.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (26.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (26.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (27.50,-2.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (26.50,-0.50)--(26.50,0.50);
+\draw[line width=1.4pt] (25.50,-0.50)--(25.50,0.50);
+\draw[line width=1.4pt] (25.50,0.50)--(26.50,0.50);
+\draw[line width=1.4pt] (25.50,-1.50)--(25.50,-0.50);
+\draw[line width=1.4pt] (25.50,-1.50)--(26.50,-1.50);
+\draw[line width=1.4pt] (27.50,-1.50)--(27.50,-0.50);
+\draw[line width=1.4pt] (26.50,-0.50)--(27.50,-0.50);
+\draw[line width=1.4pt] (26.50,-2.50)--(26.50,-1.50);
+\draw[line width=1.4pt] (26.50,-2.50)--(27.50,-2.50);
+\draw[line width=1.4pt] (28.50,-2.50)--(28.50,-1.50);
+\draw[line width=1.4pt] (27.50,-1.50)--(28.50,-1.50);
+\draw[line width=1.4pt] (27.50,-2.50)--(28.50,-2.50);
+\node at (27.00,-4.2) {$W$};
+\fill[black!15] (29.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (30.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (31.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (30.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (30.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (29.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (30.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (31.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (30.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (30.50,-2.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (29.50,-0.50)--(29.50,0.50);
+\draw[line width=1.4pt] (29.50,0.50)--(30.50,0.50);
+\draw[line width=1.4pt] (29.50,-0.50)--(30.50,-0.50);
+\draw[line width=1.4pt] (30.50,0.50)--(31.50,0.50);
+\draw[line width=1.4pt] (32.50,-0.50)--(32.50,0.50);
+\draw[line width=1.4pt] (31.50,0.50)--(32.50,0.50);
+\draw[line width=1.4pt] (31.50,-0.50)--(32.50,-0.50);
+\draw[line width=1.4pt] (31.50,-1.50)--(31.50,-0.50);
+\draw[line width=1.4pt] (30.50,-1.50)--(30.50,-0.50);
+\draw[line width=1.4pt] (31.50,-2.50)--(31.50,-1.50);
+\draw[line width=1.4pt] (30.50,-2.50)--(30.50,-1.50);
+\draw[line width=1.4pt] (30.50,-2.50)--(31.50,-2.50);
+\node at (31.00,-4.2) {$T$};
+\fill[black!15] (34.50,-0.50) rectangle ++(1,1);
+\fill[black!15] (33.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (34.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (35.50,-1.50) rectangle ++(1,1);
+\fill[black!15] (34.50,-2.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (34.50,-0.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (33.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (34.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (35.50,-1.50) rectangle ++(1,1);
+\draw[black!50,line width=0.6pt] (34.50,-2.50) rectangle ++(1,1);
+\draw[line width=1.4pt] (35.50,-0.50)--(35.50,0.50);
+\draw[line width=1.4pt] (34.50,-0.50)--(34.50,0.50);
+\draw[line width=1.4pt] (34.50,0.50)--(35.50,0.50);
+\draw[line width=1.4pt] (33.50,-1.50)--(33.50,-0.50);
+\draw[line width=1.4pt] (33.50,-0.50)--(34.50,-0.50);
+\draw[line width=1.4pt] (33.50,-1.50)--(34.50,-1.50);
+\draw[line width=1.4pt] (36.50,-1.50)--(36.50,-0.50);
+\draw[line width=1.4pt] (35.50,-0.50)--(36.50,-0.50);
+\draw[line width=1.4pt] (35.50,-1.50)--(36.50,-1.50);
+\draw[line width=1.4pt] (35.50,-2.50)--(35.50,-1.50);
+\draw[line width=1.4pt] (34.50,-2.50)--(34.50,-1.50);
+\draw[line width=1.4pt] (34.50,-2.50)--(35.50,-2.50);
+\node at (35.00,-4.2) {$X$};
+\end{tikzpicture}
+\caption{The one-sided pentominoes of the seven non-flip pairs, as given to the programs. A prime denotes
+the mirror image. On the page, F and F$'$ are the images \texttt{R5.gif} and \texttt{RR5.gif}, L$'$ is
+\texttt{LL5.gif}, N and N$'$ are \texttt{S5.gif} and \texttt{SS5.gif}.}
+\label{fig:shapes}
+\end{figure}
+
+In the non-flip version, $g$ is a translation, a quarter-turn or a half-turn, and $P_2'$ is a direct
+copy. Lemmas~\ref{lem:chains}--\ref{lem:nocycle} hold as stated, cases (d) and (e) of
+Lemma~\ref{lem:bounds} do not occur, and the certificate is complete when there is no open family.
+Reflecting a whole non-flip solution in a line gives a non-flip solution for the mirror-image pair, and
+I, X, W and T are symmetric; so I--F$'$, L$'$--X and N$'$--X follow from I--F, L--X and N--X.
+
+\begin{table}[ht]
+\centering
+\caption{The run of \texttt{certify\_v2.py} without reflections (log \texttt{certify\_open\_v2.log}). For W--T the $128$
+candidates are exponent vectors for two quarter-turns about the middle cell of W; they are $32$
+distinct maps $x\mapsto g^{k_x}(x)$ and $8$ distinct placements (a cell fixed by $g$ gets four values of
+$k_x$). There are no translation candidates and no open families.}
+\label{tab:noflip}
+\small
+\begin{tabular}{lcrrrr}
+\toprule
+pair & box $|b|_\infty$ & finite order & translations & candidates & chains valid\\
+\midrule
+I--F & $14$ & $723$ & $120$ & $0$ & $0$\\
+L--X & $12$ & $531$ & $88$ & $0$ & $0$\\
+X--N & $11$ & $531$ & $88$ & $0$ & $0$\\
+W--T & $11$ & $483$ & $80$ & $128$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Proposition~\ref{prop:noflip} (computer-verified)]
+By the reduction above it suffices to treat I--F, L--X, N--X and W--T. The run of Table~\ref{tab:noflip}
+leaves no candidate that satisfies the chain conditions, and there is no open family, so by the lemmas
+there is no solution with any finite $S$. As cross-checks, the forced closure of
+Section~\ref{sec:checks}(a) without reflections ($|b|_\infty\le12$, $|t|_\infty\le16$, $10\,885\,644$
+cases for each pair) decides every case and finds no solution for any of the seven pairs, nor for
+X--N in the other order (logs \texttt{closure\_*\_noflip\_v2.log}); the reviewer's independent chain search
+finds no valid chain configuration for I--F, L--X, X--N and W--T (\texttt{review/v1/rchain\_noflip.log});
+and the reviewer's brute force finds no edge-connected $S$ with at most $12$ cells for I--F and W--T and at
+most $13$ cells for L--X and N--X (\texttt{review/v1/rbrute\_*\_noflip\_*.log}).
+\end{proof}
+
+\begin{remark}\label{rem:NX}
+For N--X and N$'$--X the computation is not needed: a non-flip solution is a solution with reflections
+allowed, which the Main Theorem excludes. So these two entries are covered by the Lean proof as well.
+The remaining five entries (I--F, I--F$'$, L--X, L$'$--X, W--T) rest on the computation only.
+\end{remark}
+
+\section{What remains}\label{sec:open}
+
+\begin{itemize}
+\item \emph{Formal proof of the non-flip entries.} Five of the seven entries of
+  Proposition~\ref{prop:noflip} are proved by computer only. The same Lean construction should apply
+  (there are no glide reflections), but it has not been done.
+\item \emph{The classification of Proposition~\ref{prop:disc}} is computer-verified, not formalized.
+\item \emph{Other pairs.} The page lists unsolved cases for hexomino pairs (``Here are the unsolved cases
+  for hexomino pairs.''), and unsolved pairs for pentahexes, heptiamonds, tetraboloes, tetralines and
+  pentapents. We have not attacked them. The method needs a bound for every exponent family; on pairs
+  that do have solutions, families without a shared orbit occur (Section~\ref{sec:checks}(e)), so for other
+  pairs Lemma~\ref{lem:orbit} may not suffice and the program may stop with ``undecided''.
+\item \emph{The value $23$.} The minimality of the entries $23$ (U--X in the first table, U--X, V--X, W--X in
+  the non-flip table) has not been checked here.
+\item \emph{Literature.} We have not checked whether the X--N case was settled after the version of the page
+  that we used (private communications to Friedman, other pages or papers).
+\end{itemize}
+
+\subsection*{Acknowledgments}
+This work was carried out with the AI system Claude (Anthropic), which produced the argument, the
+programs, the Lean code and most of the text, together with computer search. The author takes full
+responsibility for the content. The problem and the tables are due to Erich Friedman \cite{F}; the
+disconnected solution of Section~\ref{sec:plover} and the non-flip question are credited there to Corey
+Plover, and many later additions to the page to George Sicherman.
+
+\begin{thebibliography}{9}
+\bibitem{F} E.~Friedman, \emph{Problem of the Month (November 2006)}, Math Magic,
+  \pageurl, retrieved December 4, 2026.
+\bibitem{OEIS} OEIS Foundation, \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A000105,
+  \url{https://oeis.org/A000105}.
+\end{thebibliography}
+
+\end{document}

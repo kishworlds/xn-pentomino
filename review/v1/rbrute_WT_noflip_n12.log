@@ -1,0 +1,13 @@
+pair W-T flip=0  P1 orientations=4 P2 orientations=4
+n=1 free=1 found=0 (placements tested so far 0)
+n=2 free=1 found=0 (placements tested so far 16)
+n=3 free=2 found=0 (placements tested so far 72)
+n=4 free=5 found=0 (placements tested so far 316)
+n=5 free=12 found=0 (placements tested so far 1400)
+n=6 free=35 found=0 (placements tested so far 5830)
+n=7 free=108 found=0 (placements tested so far 24364)
+n=8 free=369 found=0 (placements tested so far 105378)
+n=9 free=1285 found=0 (placements tested so far 451350)
+n=10 free=4655 found=0 (placements tested so far 1955746)
+n=11 free=17073 found=0 (placements tested so far 8438334)
+n=12 free=63600 found=0 (placements tested so far 36409216)

@@ -1,0 +1,16 @@
+name = "problem4lean"
+version = "0.1.0"
+defaultTargets = ["Problem4"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+weak.linter.mathlibStandardSet = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "Problem4"

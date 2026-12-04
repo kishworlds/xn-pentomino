@@ -1,0 +1,38 @@
+pair X-S flips=True: D2=3.162 o=(1.0, -1.0) rho=1.000 L=5.162 |g(o)-o|<= 7.301
+  search box |b|_inf <= 11; finite order: k in [0, ord-1]; translation: spread <= 5, k_min = 0; glide (mixed parity): spread <= 10, k_min in {0,1} then shared-orbit bound
+  chain-valid infinite-order config: 4 (2, -1) (0, 2, 0, 1, 0) |K|= 3 connected= False king_connected= False
+  chain-valid infinite-order config: 4 (2, -1) (0, 1, 0, 2, 0) |K|= 3 connected= False king_connected= False
+  chain-valid infinite-order config: 4 (2, 1) (0, 2, 0, 1, 0) |K|= 3 connected= False king_connected= False
+  chain-valid infinite-order config: 4 (2, 1) (0, 1, 0, 2, 0) |K|= 3 connected= False king_connected= False
+  chain-valid infinite-order config: 5 (-1, -2) (2, 0, 0, 0, 1) |K|= 3 connected= False king_connected= False
+  chain-valid infinite-order config: 5 (-1, -2) (1, 0, 0, 0, 2) |K|= 3 connected= False king_connected= False
+  chain-valid infinite-order config: 5 (1, -2) (2, 0, 0, 0, 1) |K|= 3 connected= False king_connected= False
+  chain-valid infinite-order config: 5 (1, -2) (1, 0, 0, 0, 2) |K|= 3 connected= False king_connected= False
+stats {'fin_g': 583, 'fin_cand': 0, 'fin_chain': 0, 'fin_sol': 0, 'tr_g': 88, 'tr_cand': 0, 'gl_g': 656, 'gl_cand': 576, 'inf_family': 576, 'inf_cfg': 8, 'inf_chain': 8, 'inf_sol': 0, 'open_family': 0, 'fin_cand_distinct': 0, 'fin_cand_bij': 0, 'complete': True}
+solutions 0 open families 0 complete True
+VERDICT IMPOSSIBLE (all cases covered)
+exit 0
+pair I-R flips=False: D2=2.236 o=(2.0, 0.0) rho=2.000 L=6.236 |g(o)-o|<= 8.819
+  search box |b|_inf <= 14; finite order: k in [0, ord-1]; translation: spread <= 6, k_min = 0; glide (mixed parity): spread <= 12, k_min in {0,1} then shared-orbit bound
+stats {'fin_g': 723, 'fin_cand': 0, 'fin_chain': 0, 'fin_sol': 0, 'tr_g': 120, 'tr_cand': 0, 'gl_g': 0, 'gl_cand': 0, 'inf_family': 0, 'inf_cfg': 0, 'inf_chain': 0, 'inf_sol': 0, 'open_family': 0, 'fin_cand_distinct': 0, 'fin_cand_bij': 0, 'complete': True}
+solutions 0 open families 0 complete True
+VERDICT IMPOSSIBLE (all cases covered)
+exit 0
+pair L-X flips=False: D2=2.000 o=(0.5, -1.5) rho=1.581 L=5.162 |g(o)-o|<= 7.301
+  search box |b|_inf <= 12; finite order: k in [0, ord-1]; translation: spread <= 5, k_min = 0; glide (mixed parity): spread <= 10, k_min in {0,1} then shared-orbit bound
+stats {'fin_g': 531, 'fin_cand': 0, 'fin_chain': 0, 'fin_sol': 0, 'tr_g': 88, 'tr_cand': 0, 'gl_g': 0, 'gl_cand': 0, 'inf_family': 0, 'inf_cfg': 0, 'inf_chain': 0, 'inf_sol': 0, 'open_family': 0, 'fin_cand_distinct': 0, 'fin_cand_bij': 0, 'complete': True}
+solutions 0 open families 0 complete True
+VERDICT IMPOSSIBLE (all cases covered)
+exit 0
+pair X-S flips=False: D2=3.162 o=(1.0, -1.0) rho=1.000 L=5.162 |g(o)-o|<= 7.301
+  search box |b|_inf <= 11; finite order: k in [0, ord-1]; translation: spread <= 5, k_min = 0; glide (mixed parity): spread <= 10, k_min in {0,1} then shared-orbit bound
+stats {'fin_g': 531, 'fin_cand': 0, 'fin_chain': 0, 'fin_sol': 0, 'tr_g': 88, 'tr_cand': 0, 'gl_g': 0, 'gl_cand': 0, 'inf_family': 0, 'inf_cfg': 0, 'inf_chain': 0, 'inf_sol': 0, 'open_family': 0, 'fin_cand_distinct': 0, 'fin_cand_bij': 0, 'complete': True}
+solutions 0 open families 0 complete True
+VERDICT IMPOSSIBLE (all cases covered)
+exit 0
+pair W-T flips=False: D2=2.236 o=(1.0, -1.0) rho=1.414 L=5.064 |g(o)-o|<= 7.162
+  search box |b|_inf <= 11; finite order: k in [0, ord-1]; translation: spread <= 5, k_min = 0; glide (mixed parity): spread <= 10, k_min in {0,1} then shared-orbit bound
+stats {'fin_g': 483, 'fin_cand': 128, 'fin_chain': 0, 'fin_sol': 0, 'tr_g': 80, 'tr_cand': 0, 'gl_g': 0, 'gl_cand': 0, 'inf_family': 0, 'inf_cfg': 0, 'inf_chain': 0, 'inf_sol': 0, 'open_family': 0, 'fin_cand_distinct': 8, 'fin_cand_bij': 32, 'complete': True}
+solutions 0 open families 0 complete True
+VERDICT IMPOSSIBLE (all cases covered)
+exit 0

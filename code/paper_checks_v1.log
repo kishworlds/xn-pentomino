@@ -1,0 +1,37 @@
+== 1. constants of Lemma 2 for X and N (centred X, o = 0)
+diam(N)^2 = 10  diam(N) = 3.162278  rho = 1.0  L = 2+sqrt(10) = 5.162278  sqrt2*L = 7.300563  floor(L) = 5  floor(2L) = 10
+== 2. Plover configuration in the orientation of the figure
+T = [(-1, -1), (-1, 0), (0, -1), (0, 0), (0, 1), (1, -2), (1, -1), (1, 0)] |T| = 8
+X and S disjoint: True  Ncopy subset of T: True  Ncopy is a copy of N: True
+S2 = T \ Ncopy = [(-1, -1), (-1, 0), (1, 0)]  S2 congruent to S: True
+g(S2) == S for g(p) = (-x, y-1): True  g^2 = translation by (0, -2)
+S edge-connected: False  S king-connected: False
+  chain from (0, 0) k = 0 [(0, 0)]
+  chain from (1, 0) k = 2 [(1, 0), (-1, -1), (1, -2)]
+  chain from (-1, 0) k = 1 [(-1, 0), (1, -1)]
+  chain from (0, 1) k = 0 [(0, 1)]
+  chain from (0, -1) k = 0 [(0, -1)]
+== 3. the 8 consistent T of closure_XS_B12_T16_v2.log are the images of one T under the symmetries of X
+number of consistent T read: 8  distinct: 8  all are images of the first under the 8 symmetries of X: True
+the figure T is among them up to a symmetry of X: True
+every S = T \ X has 3 cells and is neither edge- nor king-connected: True
+== 4. table entries by kind (from table_full_*_v2.log)
+table_full_flip_v2.log: entries 66  "?" 1 ['S-X']  numeric<=8 (brute-force minimum checked) 64  numeric>8 1 ['U-X=23']  all OK True
+table_full_noflip_v2.log: entries 153  "?" 7 ['I-R', 'I-RR', 'L-X', 'LL-X', 'S-X', 'SS-X', 'W-T']  numeric<=8 (brute-force minimum checked) 143  numeric>8 3 ['U-X=23', 'V-X=23', 'W-X=23']  all OK True
+== 5. box of the non-flip closure runs (the logs do not print it): re-run I-R and X-S with |b|<=12, |t|<=16
+closure_IR_noflip_v2.log identical SUMMARY with BB=12 TT=16: True | SUMMARY cases=10885644 inconsistent=8210367 certified_infinite=2675277 consistent=0 finite_order_consistent=0 connected=0 UNDECIDED=0
+closure_XS_noflip_v2.log identical SUMMARY with BB=12 TT=16: True | SUMMARY cases=10885644 inconsistent=8204696 certified_infinite=2680948 consistent=0 finite_order_consistent=0 connected=0 UNDECIDED=0
+case count check: (4*25^2-1)*4*33^2 = 10885644   flip: (8*25^2-1)*8*33^2 = 43551288   flip B16 T24: (8*33^2-1)*8*49^2 = 167320888
+== 6. Lean source size
+188 ../lean/Problem4/Basic.lean
+     338 ../lean/Problem4/Bounds.lean
+     103 ../lean/Problem4/Check.lean
+      93 ../lean/Problem4/Closed.lean
+      96 ../lean/Problem4/CoreSound.lean
+     147 ../lean/Problem4/Final.lean
+      23 ../lean/Problem4/Kernel.lean
+     422 ../lean/Problem4/Main.lean
+    1410 total
+decide +kernel occurrences: 16
+lines mentioning native_decide / sorry / admit / axiom (to be read by hand; comments included):
+../lean/Problem4/Kernel.lean:2:The finite core, checked by the Lean kernel (`decide +kernel`; no `native_decide`).
